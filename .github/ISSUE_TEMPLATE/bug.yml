@@ -1,0 +1,27 @@
+name: Bug
+description: The book does something wrong
+labels: [bug]
+body:
+  - type: textarea
+    id: steps
+    attributes:
+      label: Commands that reproduce it
+      description: The orders sent, in order, or a seed for the random test.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Commit and compiler

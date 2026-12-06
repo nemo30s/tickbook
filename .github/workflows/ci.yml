@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  gcc:
+    name: GCC 16 with ASan and UBSan, clang-format, clang-tidy
+    runs-on: ubuntu-26.04
+    container: gcc:16.2.0
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install pinned build and lint tools
+        run: |
+          apt-get -qq update && apt-get -qq install -y python3-venv
+          python3 -m venv /opt/tools
+          /opt/tools/bin/pip install -q -r tools/requirements.txt
+          echo /opt/tools/bin >> "$GITHUB_PATH"
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      - name: Build and test with sanitizers
+        run: cmake --workflow --preset debug
+      - name: Build and test release
+        run: cmake --workflow --preset release
+      - name: clang-format
+        run: git ls-files '*.cpp' '*.hpp' | xargs clang-format --dry-run --Werror
+      - name: clang-tidy
+        run: git ls-files '*.cpp' | xargs clang-tidy -p build/debug --quiet
+
+  clang:
+    name: Clang 22 with ASan and UBSan
+    runs-on: ubuntu-26.04
+    env:
+      CXX: clang++-22
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Build and test with sanitizers
+        run: cmake --workflow --preset debug
+      - name: Build and test release
+        run: cmake --workflow --preset release
