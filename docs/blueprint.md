@@ -52,9 +52,14 @@ These are out of scope. Say no to them in issues and PRs unless this blueprint c
 Each phase ends with a working, tested state on `main`. Dates are aims, not promises; the gate is the
 "done when" line, not the date.
 
-**Fallback for 29 Jan.** If phase 2 is not done on 14 Jan, market orders, IOC, reduce and the replay
-tool move to February, and phase 3 starts anyway with the differential test in place. A demo with a
-proven-correct book and one honest benchmark table beats a longer feature list with no numbers.
+**Target: v1.0 on Mon 25 Jan 2027**, shown at the KdG speed dates on 29 Jan. v1.0 is phases 1 to 3
+(the MVP: proven correct and measured) plus two extras: the terminal ladder (phase 2) and the sorted
+`std::vector` levels (phase 4). The work runs in one-week sprints, each a GitHub milestone that ends on
+Sunday.
+
+**Fallback.** If a sprint ends with an issue still open, the extras are dropped first: the ladder, then
+the sorted vector. Phases 1 to 3 are never dropped. A demo with a proven-correct book and one honest
+benchmark table beats a longer feature list with no numbers.
 
 ### Phase 0: skeleton (aim: 7 Dec 2026)
 
@@ -63,7 +68,7 @@ set, CI on Ubuntu with GCC and Clang, licence, contributor docs, issue and PR te
 
 **Done when:** a fresh clone builds and tests with two commands, and CI is green.
 
-### Phase 1: the core book (aim: 31 Dec 2026)
+### Phase 1: the core book (aim: 27 Dec 2026)
 
 Limit orders only, one instrument.
 
@@ -78,17 +83,18 @@ Limit orders only, one instrument.
 **Done when:** every behaviour above has unit tests, an invariant check runs after every operation in the
 tests, and the decisions table has rows 1 to 3 in the author's words.
 
-### Phase 2: correct at scale (aim: 14 Jan 2027)
+### Phase 2: correct at scale (aim: 10 Jan 2027)
 
 - Market orders and immediate-or-cancel (IOC) orders.
 - Reduce an order's quantity (keeps its place in the queue).
 - A naive reference book: a plain list of orders, O(n) everything, obviously correct. A seeded random
   command stream runs through both books; their trades and snapshots must be identical.
 - A replay tool: read a text file of commands, print trades and the final book.
+- Extra: a terminal ladder view in the replay tool, so the book can be watched as it trades.
 
 **Done when:** the differential test passes on 1,000,000 seeded random commands under ASan and UBSan.
 
-### Phase 3: measured (aim: 28 Jan 2027)
+### Phase 3: measured (aim: 17 Jan 2027)
 
 - A seeded workload generator whose prices cluster near the spread, like real markets.
 - A latency harness: per-operation latency for add, cancel and match, reported as p50, p99 and p99.9.
@@ -97,9 +103,9 @@ tests, and the decisions table has rows 1 to 3 in the author's words.
   and after numbers in `docs/benchmarks.md`.
 
 **Done when:** `docs/benchmarks.md` has real, reproducible numbers and the command that produced them.
-This is the version shown at the KdG speed dates on 29 Jan 2027.
+Together with the extras, this is v1.0 (25 Jan 2027), the version shown at the KdG speed dates on 29 Jan.
 
-### Phase 4: alternatives side by side (after January)
+### Phase 4: alternatives side by side (sorted vector by 24 Jan, the rest after January)
 
 Each alternative implements the same level operations, passes the same tests (Catch2
 `TEMPLATE_TEST_CASE`) and runs in the same benchmark.
@@ -180,10 +186,12 @@ firms will ask about, and their coding rounds are without an LLM, so the core is
   SECURITY.md, issue and PR templates, ADR and blueprint drafts, and the test and measurement tooling
   around the core: the workload generator, the latency harness, the replay tool and the benchmark
   report. The author reviews these and must be able to explain them.
-- **The author writes by hand:** everything under `include/` and `src/`, the tests of the core, and the
-  naive reference book.
+- **The author writes by hand:** everything under `include/` and `src/`, the tests of the core, the
+  naive reference book and the terminal ladder.
 - **Issues are detailed:** each one lists acceptance criteria, the test cases to write and the
-  cppreference pages to read, so a work session never stalls on "what next".
+  cppreference pages to read, so a work session never stalls on "what next". A *Learn* section adds
+  what to read, watch and solve first, and one question the author answers out loud at the weekly
+  review.
 - **Every PR of the author's is reviewed** with questions before merge. Stuck on C++ syntax (how to write it): the
   smallest hint after ~10 minutes. Stuck on design or logic (what to write): after ~25 minutes. A hint
   is a question or a direction, never code.
