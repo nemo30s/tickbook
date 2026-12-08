@@ -6,7 +6,7 @@
 ## Context
 
 tickbook is the project trading firms will ask about in interviews, and their coding rounds are without
-an LLM. The author is starting C++ from close to zero and has until 29 Jan 2027 for a demo. Three options
+an LLM. The author is starting C++ from close to zero and aims for v1.0 by 25 Jan 2027. Three options
 were weighed:
 
 - **All by hand.** Deepest understanding, slowest; hours go into CMake and YAML that interviews do not test.
@@ -31,4 +31,4 @@ The middle path, extended the same day to speed things up without cutting scope:
 
 - The core moves slower than agent-written code would, and every line of it is defensible.
 - Tooling written by agents still needs review time; it is counted in the time budget.
-- If the 29 Jan aim is at risk, scope moves (see the blueprint's fallback), not this rule.
+- If the 25 Jan aim is at risk, scope moves (see the blueprint's fallback), not this rule.

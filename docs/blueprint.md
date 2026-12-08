@@ -52,7 +52,7 @@ These are out of scope. Say no to them in issues and PRs unless this blueprint c
 Each phase ends with a working, tested state on `main`. Dates are aims, not promises; the gate is the
 "done when" line, not the date.
 
-**Target: v1.0 on Mon 25 Jan 2027**, shown at the KdG speed dates on 29 Jan. v1.0 is phases 1 to 3
+**Target: v1.0 on Mon 25 Jan 2027.** v1.0 is phases 1 to 3
 (the MVP: proven correct and measured) plus two extras: the terminal ladder (phase 2) and the sorted
 `std::vector` levels (phase 4). The work runs in one-week sprints, each a GitHub milestone that ends on
 Sunday.
@@ -103,7 +103,7 @@ tests, and the decisions table has rows 1 to 3 in the author's words.
   and after numbers in `docs/benchmarks.md`.
 
 **Done when:** `docs/benchmarks.md` has real, reproducible numbers and the command that produced them.
-Together with the extras, this is v1.0 (25 Jan 2027), the version shown at the KdG speed dates on 29 Jan.
+Together with the extras, this is v1.0 (25 Jan 2027).
 
 ### Phase 4: alternatives side by side (sorted vector by 24 Jan, the rest after January)
 
