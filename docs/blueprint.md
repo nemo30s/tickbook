@@ -3,7 +3,8 @@
 Dec 6, 2026 · @nemo30s
 
 tickbook is an open-source limit order book and matching engine in C++20. It takes orders, keeps them in
-price-time priority and matches them. Every design choice is written down with what it costs, and every
+price-time priority and matches them. Release by release it grows into a small exchange: durable, networked
+and tested under simulated faults ([ADR 0006](adr/0006-from-order-book-to-exchange.md)). Every design choice is written down with what it costs, and every
 performance claim is measured. This blueprint fixes the scope and the rules before the code. Every later
 issue, PR and ADR should be checkable against it.
 
@@ -15,21 +16,23 @@ issue, PR and ADR should be checkable against it.
   chosen, why, and what the alternative costs. Every line of the core can be explained by its author.
 - **Measured, never claimed.** Latency is reported as p50, p99 and p99.9 with the machine, compiler,
   flags and date. No number appears anywhere until it has been measured.
-- **Small and readable.** One instrument per book, one thread, no frameworks. Someone should be able to
-  read the core in an evening.
+- **Deterministic core.** The same commands in the same order always produce the same trades. Recovery
+  (v2.0) and simulation testing (v4.0) depend on it.
+- **Small and readable.** One instrument per book, one matching thread, no frameworks. Threads, disk and
+  network live around the engine, never inside it. Someone should be able to read the core in an evening.
 
 ## Non-goals
 
 These are out of scope. Say no to them in issues and PRs unless this blueprint changes first.
 
-- Networking, FIX or any other wire protocol, and connecting to a real exchange.
-- Persistence, recovery and journaling.
-- Multiple threads in the matching path. Real matching engines are usually single-threaded per instrument;
-  tickbook is too.
+- FIX, and connecting to a real exchange. From v3.0 tickbook speaks its own small binary protocol.
+- Replicated or distributed storage. The journal (v2.0) lives on one machine.
+- Multiple threads inside matching. Real matching engines are usually single-threaded per instrument;
+  tickbook is too. From v3.0, other threads hand work to the matching thread through queues.
 - Floating-point prices anywhere inside the book (see decision 1).
 - Tick sizes that depend on the price (exchange tick-size regimes). One fixed tick size per instrument.
 - Auctions (opening, closing), iceberg and hidden orders, stop orders, self-trade prevention.
-- A GUI. Output is text: trades, book snapshots and benchmark tables.
+- A graphical UI. Output is text: trades, book snapshots, benchmark tables and the terminal ladder.
 - Windows. Supported platforms are Linux (CI) and macOS (development).
 
 ## Vocabulary
@@ -52,7 +55,11 @@ These are out of scope. Say no to them in issues and PRs unless this blueprint c
 Each phase ends with a working, tested state on `main`. Dates are aims, not promises; the gate is the
 "done when" line, not the date.
 
-**Target: v1.0 on Mon 25 Jan 2027.** v1.0 is phases 1 to 3
+**Releases.** v1.0 = phases 1–3 plus two extras · v1.5 = phase 4 · v2.0 = phase 5 · v3.0 = phase 6 ·
+v4.0 = phase 7 ([ADR 0006](adr/0006-from-order-book-to-exchange.md)). Each release starts only when the one
+before it is done.
+
+**Target: v1.0 on Mon 25 Jan 2027, aiming for Mon 18 Jan.** v1.0 is phases 1 to 3
 (the MVP: proven correct and measured) plus two extras: the terminal ladder (phase 2) and the sorted
 `std::vector` levels (phase 4). The work runs in one-week sprints, each a GitHub milestone that ends on
 Sunday.
@@ -105,7 +112,7 @@ tests, and the decisions table has rows 1 to 3 in the author's words.
 **Done when:** `docs/benchmarks.md` has real, reproducible numbers and the command that produced them.
 Together with the extras, this is v1.0 (25 Jan 2027).
 
-### Phase 4: alternatives side by side (sorted vector by 24 Jan, the rest after January)
+### Phase 4: fast (v1.5; the sorted vector ships in v1.0)
 
 Each alternative implements the same level operations, passes the same tests (Catch2
 `TEMPLATE_TEST_CASE`) and runs in the same benchmark.
@@ -113,10 +120,54 @@ Each alternative implements the same level operations, passes the same tests (Ca
 - Price levels in a sorted `std::vector` stored best-last.
 - Price levels in an array indexed by price within a fixed band.
 - An intrusive linked list and a memory pool instead of `std::list` and `new` per order.
+- No heap allocation on the matching path after warm-up, enforced by a test that counts allocations.
 
-### Phase 5: real data (later)
+**Done when:** every alternative passes the unit tests and the differential test, and
+`docs/benchmarks.md` shows each step against the one before it, on the same machine and workload.
 
-Replay a public exchange feed sample (for example a NASDAQ TotalView-ITCH file) through the book.
+### Phase 5: durable (v2.0)
+
+- **Deterministic engine.** No clock, random number or uninitialised memory inside matching. Time arrives
+  with each command, stamped when the command is accepted. The same journal always gives the same trades.
+- **Journal.** Every accepted command is appended before it is applied. The format is versioned and every
+  record carries a checksum.
+- **Snapshots.** The whole book written out at a sequence number, so recovery does not replay from the
+  beginning of time.
+- **Recovery.** Load the latest snapshot, replay the journal after it, and detect a torn last record.
+- **The cost of durability, measured:** latency with no journal, a buffered journal, and a journal flushed
+  (`fsync`) per command and per batch. The policy is chosen in an ADR, with those numbers.
+
+**Done when:** a crash test kills the engine with `SIGKILL` at random points over many seeded runs,
+restarts it, and the recovered book and trades equal those of an uninterrupted run.
+
+### Phase 6: exchange (v3.0)
+
+- **Threads.** A gateway thread, the matching thread and a market data thread, joined by lock-free
+  single-producer single-consumer ring buffers. Matching stays on one thread.
+- **Order entry over TCP** with a small, versioned binary protocol and sequence numbers. The parser is
+  fuzzed.
+- **Market data over UDP multicast:** incremental updates with sequence numbers plus periodic snapshots.
+  A client detects a gap and recovers from the next snapshot.
+- **Two clients:** a market maker that quotes around a fair value within inventory limits and reports its
+  profit and loss, and a load generator.
+- **Checks:** ThreadSanitizer in CI, the ring buffer benchmarked against a mutex-protected queue, and
+  end-to-end latency (client send to acknowledgement) as p50, p99 and p99.9.
+- Linux is the target for this phase. How development on macOS works is decided in the phase's first ADR.
+
+**Done when:** the clients trade with the engine over the network under load, every test passes under
+ThreadSanitizer, and an end-to-end latency table is in `docs/benchmarks.md`.
+
+### Phase 7: real data and simulation (v4.0)
+
+- **Real data.** Replay a full day of a public Nasdaq TotalView-ITCH 5.0 file and report messages per
+  second.
+- **Deterministic simulation testing.** The whole system runs inside a seeded simulator that controls time,
+  the network and the disk, and injects packet loss, reordering, delays and crashes. Any failure replays
+  exactly from its seed. Prior art: [FoundationDB](https://apple.github.io/foundationdb/testing.html) and
+  [TigerBeetle](https://github.com/tigerbeetle/tigerbeetle).
+
+**Done when:** the ITCH replay keeps every invariant through a full day (any violation explained), and CI
+runs a fixed number of simulator seeds on every change without a failure.
 
 ## Core data structures (phase 1)
 
@@ -253,3 +304,8 @@ docs/               blueprint, ADRs, benchmarks
 - At what price does a crossing order trade, and why?
 - What did the profile show, and what did you change?
 - How do you know the engine is correct?
+- The process dies halfway through an order. What is lost, and how do you know? (v2.0)
+- Why is matching single-threaded on a machine with many cores? (v3.0)
+- Why does the ring buffer need acquire and release, and what breaks with relaxed? (v3.0)
+- How does a market data client notice a lost packet, and what does it do? (v3.0)
+- A bug appears once in a million runs. How do you reproduce it? (v4.0)
