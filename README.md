@@ -4,8 +4,9 @@ A limit order book and matching engine in C++20. It takes orders, keeps them in 
 matches them. Every design choice is written down with what it costs, and every performance number is
 measured.
 
-**Status:** phase 0, the skeleton. The book itself is built in phase 1. See the
-[blueprint](docs/blueprint.md) for the scope, the phases and the non-goals.
+**Status:** phase 1, the core book, in progress. v1.0 is a proven-correct, measured order book. After
+that, tickbook grows release by release into a small exchange: durable, networked and tested under
+simulated faults. See the [blueprint](docs/blueprint.md) for the scope, the phases and the non-goals.
 
 ## Design in three decisions
 
@@ -27,6 +28,11 @@ cmake --workflow --preset release   # optimised build, used for benchmarks
 ## Benchmarks
 
 None yet. Numbers are added in phase 3, each with the machine, compiler, flags and date that produced it.
+
+## Documentation
+
+Start at [docs/](docs/README.md): the architecture, every design decision with the alternatives that
+lost, a devlog per sprint, and the changelog.
 
 ## Contributing
 
