@@ -4,21 +4,22 @@ How tickbook's parts fit together. This page describes the system as it is desig
 whether its code exists yet. The scope and phases are in the [blueprint](blueprint.md), and the reasons
 behind each choice are in the [decision records](adr/README.md).
 
-**Status (12 Dec 2026):** design. The core book is being written in phase 1.
+**Status (13 Dec 2026):** phase 1. The core types and `Order` exist; the book is being written.
 
 ## Releases at a glance
 
 ```mermaid
 flowchart LR
     v10["v1.0 · core<br/>proven correct, measured"]
-    v15["v1.5 · fast<br/>no allocation while matching"]
     v20["v2.0 · durable<br/>journal, snapshots, recovery"]
+    v21["v2.1 · fast<br/>no allocation while matching"]
     v30["v3.0 · exchange<br/>threads, TCP, multicast"]
     v40["v4.0 · real data<br/>ITCH replay, simulation testing"]
-    v10 --> v15 --> v20 --> v30 --> v40
+    v10 --> v20 --> v21 --> v30 --> v40
 ```
 
-Each release is complete on its own ([ADR 0006](adr/0006-from-order-book-to-exchange.md)).
+Each release is complete on its own ([ADR 0006](adr/0006-from-order-book-to-exchange.md)). Durability comes
+before speed ([ADR 0008](adr/0008-durability-before-speed.md)).
 
 ## v1.0: one book, one process
 

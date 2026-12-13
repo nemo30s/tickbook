@@ -1,6 +1,6 @@
 # ADR 0006: From an order book to a small exchange
 
-- Status: accepted
+- Status: accepted; release order superseded by [ADR 0008](0008-durability-before-speed.md)
 - Date: 2026-12-12
 - Changes: the blueprint's goals, non-goals and phases
 

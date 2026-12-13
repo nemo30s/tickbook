@@ -55,17 +55,17 @@ These are out of scope. Say no to them in issues and PRs unless this blueprint c
 Each phase ends with a working, tested state on `main`. Dates are aims, not promises; the gate is the
 "done when" line, not the date.
 
-**Releases.** v1.0 = phases 1–3 plus two extras · v1.5 = phase 4 · v2.0 = phase 5 · v3.0 = phase 6 ·
-v4.0 = phase 7 ([ADR 0006](adr/0006-from-order-book-to-exchange.md)). Each release starts only when the one
-before it is done.
+**Releases.** v1.0 = phases 1–3 plus the terminal ladder · v2.0 = phase 5 · v2.1 = phase 4 · v3.0 = phase 6 ·
+v4.0 = phase 7 ([ADR 0006](adr/0006-from-order-book-to-exchange.md); the order is from
+[ADR 0008](adr/0008-durability-before-speed.md)). Each release starts only when the one before it is done.
 
-**Target: v1.0 on Mon 25 Jan 2027, aiming for Mon 18 Jan.** v1.0 is phases 1 to 3
-(the MVP: proven correct and measured) plus two extras: the terminal ladder (phase 2) and the sorted
-`std::vector` levels (phase 4). The work runs in one-week sprints, each a GitHub milestone that ends on
+**Target: v1.0 on Sun 10 Jan 2027, v2.0 on Sun 24 Jan 2027.** v1.0 is phases 1 to 3
+(the MVP: proven correct and measured) plus one extra: the terminal ladder (phase 2). v2.0 is phase 5,
+the durable engine. The work runs in one-week sprints, each a GitHub milestone that ends on
 Sunday.
 
-**Fallback.** If a sprint ends with an issue still open, the extras are dropped first: the ladder, then
-the sorted vector. Phases 1 to 3 are never dropped. A demo with a proven-correct book and one honest
+**Fallback.** If a sprint ends with an issue still open, the extra is dropped first: the ladder.
+Phases 1 to 3 are never dropped. A demo with a proven-correct book and one honest
 benchmark table beats a longer feature list with no numbers.
 
 ### Phase 0: skeleton (aim: 7 Dec 2026)
@@ -90,7 +90,7 @@ Limit orders only, one instrument.
 **Done when:** every behaviour above has unit tests, an invariant check runs after every operation in the
 tests, and the decisions table has rows 1 to 3 in the author's words.
 
-### Phase 2: correct at scale (aim: 10 Jan 2027)
+### Phase 2: correct at scale (aim: 3 Jan 2027)
 
 - Market orders and immediate-or-cancel (IOC) orders.
 - Reduce an order's quantity (keeps its place in the queue).
@@ -101,7 +101,7 @@ tests, and the decisions table has rows 1 to 3 in the author's words.
 
 **Done when:** the differential test passes on 1,000,000 seeded random commands under ASan and UBSan.
 
-### Phase 3: measured (aim: 17 Jan 2027)
+### Phase 3: measured (aim: 10 Jan 2027)
 
 - A seeded workload generator whose prices cluster near the spread, like real markets.
 - A latency harness: per-operation latency for add, cancel and match, reported as p50, p99 and p99.9.
@@ -110,9 +110,9 @@ tests, and the decisions table has rows 1 to 3 in the author's words.
   and after numbers in `docs/benchmarks.md`.
 
 **Done when:** `docs/benchmarks.md` has real, reproducible numbers and the command that produced them.
-Together with the extras, this is v1.0 (25 Jan 2027).
+Together with the ladder, this is v1.0 (10 Jan 2027).
 
-### Phase 4: fast (v1.5; the sorted vector ships in v1.0)
+### Phase 4: fast (v2.1, after v2.0)
 
 Each alternative implements the same level operations, passes the same tests (Catch2
 `TEMPLATE_TEST_CASE`) and runs in the same benchmark.
@@ -125,7 +125,7 @@ Each alternative implements the same level operations, passes the same tests (Ca
 **Done when:** every alternative passes the unit tests and the differential test, and
 `docs/benchmarks.md` shows each step against the one before it, on the same machine and workload.
 
-### Phase 5: durable (v2.0)
+### Phase 5: durable (v2.0, aim: 24 Jan 2027)
 
 - **Deterministic engine.** No clock, random number or uninitialised memory inside matching. Time arrives
   with each command, stamped when the command is accepted. The same journal always gives the same trades.
