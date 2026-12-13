@@ -13,6 +13,9 @@ add_library(tb_options INTERFACE)
 target_compile_options(tb_options INTERFACE
     -Wall -Wextra -Wpedantic -pedantic-errors -Wconversion -Wshadow -Werror)
 
+add_library(tickbook INTERFACE)
+target_include_directories(tickbook INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+
 include(CTest)
 if(BUILD_TESTING)
     include(FetchContent)
